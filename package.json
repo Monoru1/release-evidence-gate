@@ -1,0 +1,25 @@
+{
+  "name": "release-evidence-gate",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Read-only Atlassian Forge Jira evidence panel",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "test": "node --test test/gate.test.mjs",
+    "validate": "node scripts/validate.mjs",
+    "demo": "python3 -m http.server 8912 --bind 127.0.0.1",
+    "demo:build": "node scripts/build-demo.mjs"
+  },
+  "dependencies": {
+    "@forge/bridge": "7.4.0",
+    "@forge/react": "12.6.0",
+    "react": "18.3.1"
+  },
+  "devDependencies": {
+    "@forge/manifest": "13.9.1",
+    "esbuild": "0.27.2"
+  }
+}
