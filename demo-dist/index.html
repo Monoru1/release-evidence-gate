@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Release Evidence Gate | Synthetic lab</title><link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="frame"><div class="wrap brand"><svg viewBox="0 0 24 24" aria-hidden="true" width="30" height="30"><rect width="24" height="24" rx="6" fill="#3349ad"/><path stroke="#e1e9ff" stroke-width="1.7" fill="none" d="M7 11 12 7l5 4v5l-5 3-5-3v-5Zm2 2 2 2 4-4"/></svg><span>Release Evidence Gate</span><strong>SYNTHETIC LAB</strong></div></header>
+  <main class="wrap">
+    <article class="hero">
+      <div class="kicker">JIRA ISSUE PANEL · INTERACTIVE PREVIEW</div>
+      <h1>Is the evidence ready?</h1>
+      <p>Check which linked Jira tickets hold current recovery evidence before a human decides to reopen a service.</p>
+    </article>
+    <aside class="notice"><strong>Offline demonstration.</strong> Uses fictional Jira responses and the app’s actual evaluation engine. It does not connect to Jira and is not the installable version.</aside>
+    <section aria-labelledby="sample-label" class="picker">
+      <h2 id="sample-label">Choose a scenario</h2>
+      <div class="buttons" role="group" aria-labelledby="sample-label">
+        <button type="button" aria-pressed="true" data-scenario="blocked">Blocked release</button>
+        <button type="button" aria-pressed="false" data-scenario="incomplete">Stale evidence</button>
+        <button type="button" aria-pressed="false" data-scenario="ready">Ready for review</button>
+      </div>
+    </section>
+    <div id="output" aria-live="polite" aria-busy="true"><p>Reading mock Jira evidence…</p></div>
+    <footer>Read-only · No Jira credentials · No infrastructure changes · Dates in UTC</footer>
+  </main>
+  <script type="module" src="ui.mjs"></script>
+</body>
+</html>
