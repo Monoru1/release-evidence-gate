@@ -10,7 +10,7 @@ A native Jira issue panel built on Atlassian Forge. Before deciding to reopen a 
 2. See **Release blocked**, **Evidence incomplete**, or **Evidence ready for review**.
 3. Follow an evidence link back to its Jira issue to examine the accountable assignee, evidence date, status, and reasoning. Refresh to pull Jira's current state.
 
-[Blocked release](screenshots/01-blocked.png) · [Stale evidence on mobile](screenshots/02-stale-mobile.png) · [Ready for review](screenshots/03-ready.png). Those screenshots show the **synthetic companion lab** below, not the live Forge panel.
+[Open the synthetic companion lab on Netlify](https://release-evidence-gate.netlify.app/). It covers the blocked, stale and ready scenarios. This is not the installable Forge panel.
 
 ## Local verification and synthetic preview
 
