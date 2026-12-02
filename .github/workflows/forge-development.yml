@@ -1,0 +1,73 @@
+name: Forge development verification
+on:
+  workflow_dispatch:
+    inputs:
+      action:
+        description: Register once, or verify an existing registered application
+        type: choice
+        options:
+          - register
+          - install-development
+        required: true
+      app_id:
+        description: Registered app ARI for install-development only
+        type: string
+        required: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-evidence-gate-forge-development
+  cancel-in-progress: false
+
+jobs:
+  verify:
+    if: github.repository == 'Monoru1/release-evidence-gate' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Test manifest, fixtures and UI bundle
+        run: |
+          npm ci
+          npm test
+          npm run validate
+      - name: Install pinned Forge CLI
+        run: npm install --global @forge/cli@16.0.0
+      - name: Register or install only in the dedicated development sandbox
+        env:
+          FORGE_API_TOKEN: ${{ secrets.FORGE_API_TOKEN }}
+          FORGE_EMAIL: ${{ secrets.FORGE_EMAIL }}
+          ACTION: ${{ inputs.action }}
+          APP_ID: ${{ inputs.app_id }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ -z "$FORGE_API_TOKEN" || -z "$FORGE_EMAIL" ]]; then
+            echo "Configure the two repository secrets before running this verification."
+            exit 1
+          fi
+          forge settings set usage-analytics false
+          if [[ "$ACTION" == 'register' ]]; then
+            forge register "Release Evidence Gate" --personal --non-interactive
+            printf '%s\n' 'Registered app ID (not a credential):'
+            sed -nE 's/^  id: (ari:cloud:ecosystem::app\/[0-9a-f-]+)$/\1/p' manifest.yml
+          elif [[ "$ACTION" == 'install-development' ]]; then
+            if ! [[ "$APP_ID" =~ ^ari:cloud:ecosystem::app/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$ ]]; then
+              echo "A registered Forge app ARI is required."
+              exit 1
+            fi
+            sed -i "s#^  id: .*#  id: $APP_ID#" manifest.yml
+            forge lint
+            forge deploy --environment development --non-interactive
+            forge install --environment development --site ryad-evidence-lab.atlassian.net --product jira --confirm-scopes --non-interactive
+            forge install list --non-interactive
+          else
+            exit 1
+          fi
