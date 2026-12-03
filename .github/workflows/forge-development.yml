@@ -9,6 +9,10 @@ on:
           - register
           - install-development
         required: true
+      space_id:
+        description: Developer Space UUID for registration only
+        type: string
+        required: false
       app_id:
         description: Registered app ARI for install-development only
         type: string
@@ -45,6 +49,7 @@ jobs:
           FORGE_API_TOKEN: ${{ secrets.FORGE_API_TOKEN }}
           FORGE_EMAIL: ${{ secrets.FORGE_EMAIL }}
           ACTION: ${{ inputs.action }}
+          SPACE_ID: ${{ inputs.space_id }}
           APP_ID: ${{ inputs.app_id }}
         shell: bash
         run: |
@@ -55,7 +60,11 @@ jobs:
           fi
           forge settings set usage-analytics false
           if [[ "$ACTION" == 'register' ]]; then
-            forge register "Release Evidence Gate" --personal --non-interactive
+            if ! [[ "$SPACE_ID" =~ ^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$ ]]; then
+              echo "An existing Developer Space UUID is required."
+              exit 1
+            fi
+            forge register "Release Evidence Gate" --personal --developer-space-id "$SPACE_ID" --non-interactive
             printf '%s\n' 'Registered app ID (not a credential):'
             sed -nE 's/^  id: (ari:cloud:ecosystem::app\/[0-9a-f-]+)$/\1/p' manifest.yml
           elif [[ "$ACTION" == 'install-development' ]]; then
